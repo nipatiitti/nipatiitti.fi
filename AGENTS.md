@@ -47,6 +47,7 @@ The Nipatiitti Design System lives in `src/lib/ui`: `theme.css` (Tailwind v4 tok
 - Buoy red `signal` is the link color, hover color, and emphasis. Use it sparingly.
 - The 1.5px ink frame is the `chart-border` utility. Typewriter labels use `archive-label` / `archive-caption`. Never re-specify these by hand.
 - One `RhumbLines` and at most one `Cartouche` per view. Their parent needs `relative overflow-hidden`.
+- Nautical signal flags come from `SignalFlags` (muted ICS palette: flag-navy, signal, marker-gold, ink, inset). A flag row that repeats adjacent visible text must set `decorative`. The decode popup escapes upward, so keep sequences clear of clipping `overflow-hidden` ancestors.
 - The type scale is fluid (rem based clamp). Add new sizes as `--text-*` tokens in `theme.css`, never as one-off px values.
 - Fonts are self hosted via Fontsource, imported in `src/routes/+layout.svelte`. No CDN fonts.
 - New components get a colocated `*.svelte.test.ts` covering their roles, labels, and interactions.

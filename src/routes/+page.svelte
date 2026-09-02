@@ -10,6 +10,7 @@
     InsetCard,
     RhumbLines,
     Select,
+    SignalFlags,
     Switch,
     Tag,
   } from '#lib/ui'
@@ -68,6 +69,24 @@
       <Badge tone="signal">Signal</Badge>
       <Badge tone="gold">Gold</Badge>
       <Badge tone="ok">Ok</Badge>
+    </div>
+  </section>
+
+  <section class="space-y-6">
+    <h2 class="text-h2">Signal flags</h2>
+    <ChartRule />
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-8">
+      <span class="archive-label">Niilo Jaakkola</span>
+      <SignalFlags text="NIILO" size="1.5em" />
+    </div>
+    <div class="flex items-center gap-3">
+      <SignalFlags text="B" decorative size="1.3em" />
+      <h3 class="text-h3">Blog</h3>
+    </div>
+    <div class="space-y-2 pt-2">
+      <SignalFlags text="ABCDEFGHIJKLM" decorative size="1.4em" />
+      <SignalFlags text="NOPQRSTUVWXYZ" decorative size="1.4em" />
+      <SignalFlags text="0123456789" decorative size="1.4em" />
     </div>
   </section>
 
