@@ -7,9 +7,45 @@
   import '@fontsource/special-elite/400.css'
   import './layout.css'
   import favicon from '#lib/assets/favicon.svg'
+  import { page } from '$app/state'
+  import ChartMap from '#lib/chart/ChartMap.svelte'
+  import { paperLand, paperLift } from '#lib/ui'
+  import SiteHeader from './SiteHeader.svelte'
+  import { locationFor, locations } from './locations'
 
   let { children } = $props()
+
+  /* The layout owns the document title; pages stay chrome-free.
+     Nav pages get the site suffix, the rest carry their full name as their label. */
+  let title = $derived.by(() => {
+    const location = locationFor(page.url.pathname)
+    return location.nav ? `${location.label} | Nipatiitti` : location.label
+  })
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
-{@render children()}
+<svelte:head>
+  <link rel="icon" href={favicon} />
+  <title>{title}</title>
+</svelte:head>
+
+<ChartMap {locations} interactive={page.route.id === '/'} />
+
+<!-- The content plane floats over the chart; only papers and chrome catch the pointer -->
+<div class="pointer-events-none relative z-10 min-h-dvh">
+  <SiteHeader />
+  <div class="relative">
+    {#key page.url.pathname}
+      <div in:paperLand out:paperLift>
+        {@render children()}
+      </div>
+    {/key}
+  </div>
+  <footer
+    class="pointer-events-auto fixed bottom-0 left-0 z-20 flex items-baseline gap-x-4 bg-land/85 px-3 py-1.5 backdrop-blur-sm"
+  >
+    <span class="archive-caption text-ink-faint">Charted in Tampere</span>
+    <a href="/design" class="archive-caption text-ink-soft transition-colors duration-100 hover:text-signal">
+      Design system
+    </a>
+  </footer>
+</div>

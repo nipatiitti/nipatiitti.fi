@@ -38,6 +38,14 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 - Schema changes go through Drizzle migrations (`db:generate` then `db:migrate`), not ad hoc SQL.
 - Finish every task by running `pnpm check`, `pnpm lint`, and `pnpm test`.
 
+## Site structure
+
+- The whole site is one chart. A persistent maplibre-gl map (`src/lib/chart/ChartMap.svelte`) lives fixed behind everything in the root layout; pages are papers laid on it at real coordinates: `/log` (blog), `/manifest` (CV), `/tariff` (rates), `/muster` (guestbook), `/shipyard` (colophon), `/hail` (contact), `/design` (design system, footer link).
+- The registry is `src/routes/locations.ts` (href, label, fix, zoom, nav flag). A new page means a route (content pages go under `src/routes/(paper)/`) plus one registry entry. Pages never touch the map; `ChartMap` reads navigation (`afterNavigate` flies the camera) and document scroll (pixel-lockstep `panBy`, so every paper stays static on the chart).
+- No shallow routing: plain SvelteKit navigation keeps the layout map alive. Direct map gestures are enabled only on `/`; elsewhere scroll owns the camera. The root layout owns document titles from the registry.
+- Paper motion comes from `src/lib/ui/transitions.ts` (`paperLift`, `paperLand`) and respects reduced motion, as does the MapLibre camera by default. Use that set, never hand-roll durations.
+- The content plane is `pointer-events-none`; papers and fixed chrome opt back in with `pointer-events-auto` so the exposed chart stays draggable.
+
 ## Design system (NDS)
 
 The Nipatiitti Design System lives in `src/lib/ui`: `theme.css` (Tailwind v4 tokens and utilities) plus the components, exported through the `#lib/ui` barrel. All new UI is built from it. The aesthetic is a nautical paper chart.
