@@ -5,34 +5,30 @@
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import { untrack } from 'svelte'
+  import { chart, type ChartFix } from './chart.svelte'
 
   /* MapLibre v6 is ESM only; bundlers need to be told where its worker chunk lives */
   maplibregl.setWorkerUrl(workerUrl)
 
-  interface ChartLocation {
+  interface ChartStop extends ChartFix {
     href: string
-    label: string
-    lng: number
-    lat: number
-    zoom: number
-    nav: boolean
   }
 
   interface Props {
-    locations: ChartLocation[]
+    locations: ChartStop[]
     interactive?: boolean
   }
 
   let { locations, interactive = false }: Props = $props()
 
-  let map = $state.raw<maplibregl.Map | undefined>(undefined)
   let flying = false
   let lastY = 0
   let ticking = false
 
   const fixFor = (pathname: string) => locations.find((location) => location.href === pathname) ?? locations[0]
 
-  /* Scroll owns the camera on paper pages: pan in pixel lockstep so each page stays static on the chart */
+  /* Scroll drives the camera on paper pages; the camera drives the papers, so the
+     document reads natively while every sheet stays static on the chart */
   const onscroll = () => {
     if (ticking) return
     ticking = true
@@ -40,53 +36,42 @@
       ticking = false
       const delta = window.scrollY - lastY
       lastY = window.scrollY
-      if (!map || flying || interactive || delta === 0) return
-      map.panBy([0, delta], { animate: false })
+      if (!chart.map || flying || interactive || delta === 0) return
+      chart.map.panBy([0, delta], { animate: false })
     })
   }
 
   /* The navigation tap: every route change flies the camera to the new fix.
      MapLibre skips the animation on its own under prefers-reduced-motion. */
   afterNavigate(() => {
-    if (!map) return
+    if (!chart.map) return
     lastY = window.scrollY
     const fix = fixFor(page.url.pathname)
     flying = true
-    map.flyTo({ center: [fix.lng, fix.lat], zoom: fix.zoom, speed: 0.9 })
-    map.once('moveend', () => {
+    chart.map.flyTo({ center: [fix.lng, fix.lat], zoom: fix.zoom, speed: 1.4 })
+    chart.map.once('moveend', () => {
       flying = false
       lastY = window.scrollY
     })
   })
 
-  /* Direct gestures only where the layout allows them (the chart table at /) */
+  /* Free gestures on the chart table at /; on paper pages the wheel belongs to the
+     document, so only pan and non-wheel zoom stay live */
   $effect(() => {
+    const map = chart.map
     if (!map) return
-    const handlers = [
-      map.dragPan,
-      map.scrollZoom,
-      map.doubleClickZoom,
-      map.touchZoomRotate,
-      map.keyboard,
-      map.dragRotate,
-    ]
-    for (const handler of handlers) {
-      if (interactive) handler.enable()
-      else handler.disable()
-    }
+    const always = [map.dragPan, map.doubleClickZoom, map.touchZoomRotate]
+    for (const handler of always) handler.enable()
+    if (interactive) map.scrollZoom.enable()
+    else map.scrollZoom.disable()
   })
 
-  /* Markers are pointer conveniences duplicating the header nav, so they are hidden from
-     the accessibility tree and the tab order */
-  const markerFor = (chart: maplibregl.Map, location: ChartLocation) => {
-    const el = document.createElement('a')
-    el.href = location.href
-    el.textContent = location.label
-    el.className =
-      'block bg-inset px-2 py-1 archive-caption text-ink shadow-card chart-border transition-colors duration-100 hover:text-signal'
-    el.setAttribute('aria-hidden', 'true')
-    el.tabIndex = -1
-    return new maplibregl.Marker({ element: el }).setLngLat([location.lng, location.lat]).addTo(chart)
+  /* Trackpad pinch arrives as a ctrl wheel, which browsers otherwise turn into page
+     zoom; on paper pages hand it to the camera so pinching while reading zooms the chart */
+  const onwheel = (event: WheelEvent) => {
+    if (interactive || !event.ctrlKey || !chart.map) return
+    event.preventDefault()
+    chart.map.zoomTo(chart.map.getZoom() - event.deltaY * 0.01, { duration: 0 })
   }
 </script>
 
@@ -99,22 +84,33 @@
     class="h-full w-full"
     {@attach (container) => {
       const fix = untrack(() => fixFor(page.url.pathname))
-      const chart = new maplibregl.Map({
+      const map = new maplibregl.Map({
         container,
         style: 'https://tiles.openfreemap.org/styles/positron',
         center: [fix.lng, fix.lat],
         zoom: fix.zoom,
         minZoom: 5,
         maxZoom: 16,
+        /* Papers are flat sheets: the chart stays north-up and unpitched */
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        maxPitch: 0,
+        keyboard: false,
       })
-      const markers = untrack(() => locations.filter((location) => location.nav)).map((location) =>
-        markerFor(chart, location),
-      )
-      map = chart
+      map.touchZoomRotate.disableRotation()
+      /* The container is aria-hidden; a focusable canvas inside it would trap tabbing */
+      map.getCanvas().tabIndex = -1
+      /* The wheel handler above needs to beat the browser's page zoom */
+      window.addEventListener('wheel', onwheel, { passive: false })
+      /* If the visitor scrolled before the map finished booting, catch the camera up */
+      lastY = window.scrollY
+      if (lastY && !untrack(() => interactive)) map.panBy([0, lastY], { animate: false })
+      chart.map = map
       return () => {
-        map = undefined
-        for (const marker of markers) marker.remove()
-        chart.remove()
+        window.removeEventListener('wheel', onwheel)
+        chart.map = undefined
+        map.remove()
       }
     }}
   ></div>

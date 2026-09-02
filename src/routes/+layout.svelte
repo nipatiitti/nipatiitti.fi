@@ -9,7 +9,9 @@
   import favicon from '#lib/assets/favicon.svg'
   import { page } from '$app/state'
   import ChartMap from '#lib/chart/ChartMap.svelte'
+  import { chart, chartAnchor } from '#lib/chart/chart.svelte.js'
   import { paperLand, paperLift } from '#lib/ui'
+  import ChartMiniatures from './ChartMiniatures.svelte'
   import SiteHeader from './SiteHeader.svelte'
   import { locationFor, locations } from './locations'
 
@@ -21,6 +23,12 @@
     const location = locationFor(page.url.pathname)
     return location.nav ? `${location.label} | Nipatiitti` : location.label
   })
+
+  /* Once the map lives, the paper leaves the flow and is glued to the chart by the
+     anchor; a spacer keeps the document's scroll height so scrolling stays native.
+     Without a map (SSR, no JS, first paint) the static flow layout stands untouched. */
+  const anchored = $derived(chart.map !== undefined)
+  let paperHeight = $state(0)
 </script>
 
 <svelte:head>
@@ -33,13 +41,21 @@
 <!-- The content plane floats over the chart; only papers and chrome catch the pointer -->
 <div class="pointer-events-none relative z-10 min-h-dvh">
   <SiteHeader />
-  <div class="relative">
-    {#key page.url.pathname}
-      <div in:paperLand out:paperLift>
-        {@render children()}
-      </div>
-    {/key}
-  </div>
+  <ChartMiniatures />
+  {#key page.url.pathname}
+    <div
+      class={['will-change-transform', anchored && 'fixed top-0 left-0 w-full']}
+      {@attach chartAnchor(locationFor(page.url.pathname))}
+      in:paperLand
+      out:paperLift
+      bind:clientHeight={paperHeight}
+    >
+      {@render children()}
+    </div>
+  {/key}
+  {#if anchored}
+    <div style:height="{paperHeight}px" aria-hidden="true"></div>
+  {/if}
   <footer
     class="pointer-events-auto fixed bottom-0 left-0 z-20 flex items-baseline gap-x-4 bg-land/85 px-3 py-1.5 backdrop-blur-sm"
   >

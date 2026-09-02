@@ -2,12 +2,11 @@
    header nav renders from the entries flagged nav. Placeholder coordinates are
    real Finnish waters so the flights read well until the final chart lands. */
 
-export interface ChartLocation {
+import type { ChartFix } from '#lib/chart/chart.svelte.js'
+
+export interface ChartLocation extends ChartFix {
   href: string
   label: string
-  lng: number
-  lat: number
-  zoom: number
   nav: boolean
 }
 
@@ -26,3 +25,17 @@ export const navLocations = locations.filter((location) => location.nav)
 
 export const locationFor = (pathname: string): ChartLocation =>
   locations.find((location) => location.href === pathname) ?? locations[0]
+
+const coordinate = (value: number, positive: string, negative: string) => {
+  const abs = Math.abs(value)
+  let degrees = Math.floor(abs)
+  let minutes = Math.round((abs - degrees) * 60)
+  if (minutes === 60) {
+    degrees += 1
+    minutes = 0
+  }
+  return `${degrees}°${String(minutes).padStart(2, '0')}′${value < 0 ? negative : positive}`
+}
+
+/** A fix as it would read on the chart, e.g. 60°06′N 24°59′E */
+export const formatFix = (fix: ChartFix): string => `${coordinate(fix.lat, 'N', 'S')} ${coordinate(fix.lng, 'E', 'W')}`
