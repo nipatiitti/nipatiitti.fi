@@ -1,8 +1,41 @@
-## Project Configuration
+# nipatiitti.fi
 
-- **Language**: TypeScript
-- **Package Manager**: pnpm
-- **Add-ons**: prettier, tailwindcss, sveltekit-adapter, drizzle, ai-tools, experimental
+Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak of current web technology, is beautiful to view, and has code that is beautiful to read.
+
+## Stack
+
+- **Framework**: SvelteKit (Svelte 5, runes) on Cloudflare Workers via `@sveltejs/adapter-cloudflare`
+- **Styling**: Tailwind CSS v4 with the typography plugin
+- **Database**: Drizzle ORM on Cloudflare D1 (binding `nipatiitti_fi`)
+- **Auth**: better-auth with GitHub OAuth (planned, not yet wired)
+- **Tooling**: TypeScript, pnpm, Prettier, Wrangler
+
+## Commands
+
+- `pnpm dev` starts the dev server
+- `pnpm check` runs wrangler type checks and svelte-check. Run this before declaring any task done
+- `pnpm lint` / `pnpm format` for Prettier
+- `pnpm gen` regenerates `worker-configuration.d.ts` after any `wrangler.jsonc` change
+- `pnpm db:generate` / `db:migrate` / `db:push` / `db:studio` for Drizzle
+
+## Working principles (ratified)
+
+1. **KISS and DRY, always.** If code is written a second time, abstract it. Every component and file stays small, self contained, and has a single responsibility.
+2. **Plan mode for anything non-trivial.** Ask clarifying questions and get direction before building. The user has specific ideas and makes the calls. Ideas, improvements, and pushback are welcome.
+3. **Two pilots, one boat.** The user drives, the agent co-drives. Whenever context, docs, or resources are missing, stop and ask the user for them.
+4. **Never assume API knowledge.** Order of truth: 1) MCP documentation tools, 2) ask the user for official docs, 3) web search for current information. Rummaging through `node_modules` is a last resort. Some things you might actually know, but always double check.
+5. **Use the MCP tools, plugins, and skills** relevant to the task (Svelte MCP, Cloudflare MCP, project skills). If access to one is missing, stop and ask for access before continuing.
+6. **Zero em dashes, ellipses, or mid-sentence breaks in UI and copy text.** Sentences stay short and impactful. Separate information with layout, HTML, and CSS, never by smooshing it into one text box with dots in the middle.
+
+## Code conventions
+
+- Svelte 5 runes only: `$state`, `$derived`, `$props`, `$effect`. No legacy stores, no `on:` directives, no `export let`.
+- Run the `svelte-autofixer` MCP tool on every `.svelte` and `.svelte.ts` change until it reports clean.
+- Import from the `#lib` alias, never with relative `../../` chains.
+- Server-only code lives in `src/lib/server` and must never leak into client bundles.
+- Secrets live in `.env` (gitignored, mirrored in `.env.example` without values). In production they are Wrangler secrets, never committed.
+- Schema changes go through Drizzle migrations (`db:generate` then `db:migrate`), not ad hoc SQL.
+- Finish every task by running `pnpm check` and `pnpm lint`.
 
 ---
 
@@ -24,8 +57,3 @@ After calling the list-sections tool, you MUST analyze the returned documentatio
 
 Analyzes Svelte code and returns issues and suggestions.
 You MUST use this tool whenever writing Svelte code before sending it to the user. Keep calling it until no issues or suggestions are returned.
-
-### 4. playground-link
-
-Generates a Svelte Playground link with the provided code.
-After completing the code, ask the user if they want a playground link. Only call this tool after user confirmation and NEVER if code was written to files in their project.
