@@ -17,6 +17,7 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 - `pnpm lint` / `pnpm format` for Prettier
 - `pnpm gen` regenerates `worker-configuration.d.ts` after any `wrangler.jsonc` change
 - `pnpm db:generate` / `db:migrate` / `db:push` / `db:studio` for Drizzle
+- `pnpm test` runs Vitest once (`pnpm test:unit` to watch). Component tests run in real Chromium via Playwright
 
 ## Working principles (ratified)
 
@@ -35,7 +36,20 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 - Server-only code lives in `src/lib/server` and must never leak into client bundles.
 - Secrets live in `.env` (gitignored, mirrored in `.env.example` without values). In production they are Wrangler secrets, never committed.
 - Schema changes go through Drizzle migrations (`db:generate` then `db:migrate`), not ad hoc SQL.
-- Finish every task by running `pnpm check` and `pnpm lint`.
+- Finish every task by running `pnpm check`, `pnpm lint`, and `pnpm test`.
+
+## Design system (NDS)
+
+The Nipatiitti Design System lives in `src/lib/ui`: `theme.css` (Tailwind v4 tokens and utilities) plus the components, exported through the `#lib/ui` barrel. All new UI is built from it. The aesthetic is a nautical paper chart.
+
+- Radius 0 everywhere. Shadows are hard offsets (`shadow-card`), never blurred.
+- Fonts: IM Fell English for headings (italic plus `text-signal` for the emphasized clause), Gudea for body, Special Elite for every uppercase label, caption, nav item, and button.
+- Buoy red `signal` is the link color, hover color, and emphasis. Use it sparingly.
+- The 1.5px ink frame is the `chart-border` utility. Typewriter labels use `archive-label` / `archive-caption`. Never re-specify these by hand.
+- One `RhumbLines` and at most one `Cartouche` per view. Their parent needs `relative overflow-hidden`.
+- The type scale is fluid (rem based clamp). Add new sizes as `--text-*` tokens in `theme.css`, never as one-off px values.
+- Fonts are self hosted via Fontsource, imported in `src/routes/+layout.svelte`. No CDN fonts.
+- New components get a colocated `*.svelte.test.ts` covering their roles, labels, and interactions.
 
 ---
 
