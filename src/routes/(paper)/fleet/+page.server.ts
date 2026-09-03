@@ -9,14 +9,18 @@ export const load: PageServerLoad = async ({ platform, fetch }) => {
   return {
     title: 'Fleet',
     kicker: 'Every vessel launched from the yard',
-    projects: projects.map(({ slug, name, description, language, topics, stars, createdAt }) => ({
-      slug,
-      name,
-      description,
-      language,
-      topics,
-      stars,
-      year: createdAt.slice(0, 4),
-    })),
+    /* Newest hull first in the register; the chart keeps the voyage order */
+    projects: projects
+      .toReversed()
+      .map(({ slug, name, description, language, topics, languages, stars, createdAt }) => ({
+        slug,
+        name,
+        description,
+        language,
+        topics,
+        languages: Object.keys(languages ?? {}),
+        stars,
+        year: createdAt.slice(0, 4),
+      })),
   }
 }

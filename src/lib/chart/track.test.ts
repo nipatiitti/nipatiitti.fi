@@ -40,16 +40,56 @@ describe('pointAlong', () => {
 
 describe('fleetFix', () => {
   it('lays the oldest vessel at Naantali harbor', () => {
-    expect(fleetFix(0, 12)).toEqual({ lng: first[0], lat: first[1], zoom: FLEET_ZOOM })
+    expect(fleetFix(0, 12)).toMatchObject({ lng: first[0], lat: first[1], zoom: FLEET_ZOOM })
   })
 
   it('keeps the newest vessel short of home port', () => {
     const newest = fleetFix(11, 12)
-    expect(newest).toEqual({ ...pointAlong(0.92), zoom: FLEET_ZOOM })
+    expect(newest).toMatchObject({ ...pointAlong(0.92), zoom: FLEET_ZOOM })
     expect([newest.lng, newest.lat]).not.toEqual(last)
   })
 
   it('handles a fleet of one', () => {
-    expect(fleetFix(0, 1)).toEqual({ lng: first[0], lat: first[1], zoom: FLEET_ZOOM })
+    expect(fleetFix(0, 1)).toMatchObject({ lng: first[0], lat: first[1], zoom: FLEET_ZOOM })
+  })
+})
+
+describe('fleet berths', () => {
+  /* The road's local screen heading, sampled numerically with a step far
+     shorter than any track segment so it stays on the same one */
+  const screenHeading = (t: number) => {
+    const a = pointAlong(t)
+    const b = pointAlong(t + 0.000001)
+    const x = (b.lng - a.lng) * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180)
+    const y = a.lat - b.lat
+    const length = Math.hypot(x, y)
+    return { x: x / length, y: y / length }
+  }
+
+  const trackFraction = (index: number, count: number) => (index / Math.max(count - 1, 1)) * 0.92
+
+  it('moors every vessel across the road, clear of the line', () => {
+    for (let index = 0; index < 12; index++) {
+      const { berth } = fleetFix(index, 12)
+      const heading = screenHeading(trackFraction(index, 12))
+      const reach = Math.hypot(berth.dx, berth.dy)
+      const along = heading.x * berth.dx + heading.y * berth.dy
+      /* Perpendicular to the road, reaching between the sheet's half-width
+         and its half-diagonal plus clearance */
+      expect(Math.abs(along)).toBeLessThan(reach * 0.05)
+      expect(reach).toBeGreaterThanOrEqual(88 + 24)
+      expect(reach).toBeLessThanOrEqual(Math.hypot(88, 117.5) + 24)
+    }
+  })
+
+  it('alternates banks so neighbours never share a side', () => {
+    const bank = (index: number) => {
+      const { berth } = fleetFix(index, 12)
+      const heading = screenHeading(trackFraction(index, 12))
+      return Math.sign(heading.x * berth.dy - heading.y * berth.dx)
+    }
+    for (let index = 0; index < 11; index++) {
+      expect(bank(index)).toBe(-bank(index + 1))
+    }
   })
 })

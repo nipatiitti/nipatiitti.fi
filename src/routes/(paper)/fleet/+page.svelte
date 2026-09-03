@@ -10,7 +10,7 @@
 
   /* Lowercased so a language like Svelte and the topic svelte read as one rig */
   const techsOf = (project: PageData['projects'][number]) =>
-    [project.language, ...project.topics]
+    [project.language, ...project.topics, ...project.languages]
       .filter((tech): tech is string => tech !== null)
       .map((tech) => tech.toLowerCase())
 

@@ -1,9 +1,11 @@
-/* Curated nautical layers over the sea_charts PMTiles archive, ported from
-   carta-polaris (VectorMap.svelte) with paint and filters kept verbatim.
-   Soundings, fairway classes, light sector arcs, and contour labels stay
-   behind until the NDS restyle pass designs them properly. */
+/* The nautical base of the chart over the sea_charts PMTiles archive:
+   depth tints in the 1940-chart grey-greens, the engraved ink coastline and
+   contours, and the seamark symbols (their colors live in the recolored
+   sprite sheet under static/sprites). Filters ported from carta-polaris
+   (VectorMap.svelte); see its vector-infos.md for the attribute dictionary. */
 
 import type { LayerSpecification } from 'maplibre-gl'
+import { ink, inkFaint, inkSoft, water, waterDeep, waterDrying } from './palette'
 
 /* Symbol code groups of the turvalaitteet source layer (see carta-polaris
    vector-infos.md for the full attribute dictionary) */
@@ -13,7 +15,8 @@ const sectorLights = ['1', '2', 'Y', 't']
 const edgeMarks = ['A', 'B', 'C', 'D', 'F', 'E', '5', '6', '7', '8', '9', '0']
 const skipSymbols = ['questionmark']
 
-export const seaLayers: LayerSpecification[] = [
+/* Depth tints, deepest darkest: the sea shoals toward paper */
+export const depthAreas: LayerSpecification[] = [
   {
     id: 'depth-areas-deep',
     source: 'sea_charts',
@@ -21,29 +24,46 @@ export const seaLayers: LayerSpecification[] = [
     type: 'fill',
     filter: ['>=', ['to-number', ['get', 'DRVAL1']], 10],
     paint: {
-      'fill-color': '#ffffff',
+      'fill-color': waterDeep,
       'fill-opacity': 1,
     },
   },
   {
-    id: 'depth-areas-shallow',
+    id: 'depth-areas-mid',
     source: 'sea_charts',
     'source-layer': 'depth_areas',
     type: 'fill',
     filter: ['all', ['<', ['to-number', ['get', 'DRVAL1']], 10], ['>', ['to-number', ['get', 'DRVAL1']], 1]],
     paint: {
-      'fill-color': '#e7f6ff',
-      'fill-opacity': 0.7,
+      'fill-color': water,
+      'fill-opacity': 1,
     },
   },
+  {
+    id: 'depth-areas-drying',
+    source: 'sea_charts',
+    'source-layer': 'depth_areas',
+    type: 'fill',
+    filter: ['<=', ['to-number', ['get', 'DRVAL1']], 1],
+    paint: {
+      'fill-color': waterDrying,
+      'fill-opacity': 1,
+    },
+  },
+]
+
+/* The engraved coastline and the ink contour hierarchy (depth is carried by
+   dash pattern and width, never by hue, as on the reference charts) */
+export const coastAndContours: LayerSpecification[] = [
   {
     id: 'vesisto_alue_reuna',
     type: 'line',
     source: 'taustakartta',
     'source-layer': 'vesisto_alue',
     paint: {
-      'line-color': '#918a80',
-      'line-width': 0.5,
+      'line-color': ink,
+      'line-width': 0.8,
+      'line-opacity': 0.85,
     },
   },
   {
@@ -53,8 +73,8 @@ export const seaLayers: LayerSpecification[] = [
     type: 'line',
     filter: ['==', ['get', 'VALDCO'], 3],
     paint: {
-      'line-color': '#4da6bb',
-      'line-width': 1.5,
+      'line-color': inkSoft,
+      'line-width': 1.2,
       'line-dasharray': [1, 2],
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.3, 12, 1],
     },
@@ -66,8 +86,8 @@ export const seaLayers: LayerSpecification[] = [
     type: 'line',
     filter: ['==', ['get', 'VALDCO'], 6],
     paint: {
-      'line-color': '#4da6bb',
-      'line-width': 1.5,
+      'line-color': inkSoft,
+      'line-width': 1.2,
       'line-dasharray': [6, 1.5],
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.3, 12, 1],
     },
@@ -79,11 +99,15 @@ export const seaLayers: LayerSpecification[] = [
     type: 'line',
     filter: ['in', ['get', 'VALDCO'], ['literal', [10, 15, 20, 30, 40, 50, 100]]],
     paint: {
-      'line-color': '#4da6bb',
+      'line-color': inkFaint,
       'line-width': 1,
       'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 11, 0.3, 12, 1],
     },
   },
+]
+
+/* Seamark symbols: sprite icons carry the ink and the accent colors */
+export const seamarks: LayerSpecification[] = [
   {
     id: 'navigation-aids-turvalaitteet-stick',
     source: 'sea_charts',

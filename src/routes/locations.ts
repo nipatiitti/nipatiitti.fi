@@ -1,9 +1,9 @@
 /* Every route's fix on the chart. The camera flies here on navigation and the
-   header nav renders from the entries flagged nav. Placeholder coordinates are
-   real Finnish waters so the flights read well until the final chart lands. */
+   header nav renders from the entries flagged nav. Each paper is anchored at a
+   real Finnish maritime landmark, named beside its fix. */
 
 import type { ChartFix } from '#lib/chart/chart.svelte.js'
-import { pointAlong } from '#lib/chart/track.js'
+import { pointAlong, type FleetBerth } from '#lib/chart/track.js'
 
 export interface ChartLocation extends ChartFix {
   href: string
@@ -16,20 +16,27 @@ export interface FleetStop extends ChartLocation {
   year: string
   language: string | null
   stars: number
+  berth: FleetBerth
 }
 
 export const locations: ChartLocation[] = [
   /* Home port lies on the voyage track amid the newest vessels, so the fleet
      sails through the opening view around the hero */
   { href: '/', label: 'Nipatiitti', ...pointAlong(0.9), zoom: 11, nav: false },
-  { href: '/log', label: 'Log', lng: 24.9761, lat: 60.1052, zoom: 12.5, nav: true },
-  { href: '/manifest', label: 'Manifest', lng: 22.17, lat: 60.36, zoom: 11.5, nav: true },
+  /* Utö church, the outermost parish of the archipelago */
+  { href: '/log', label: 'Log', lng: 21.368874, lat: 59.780766, zoom: 12.5, nav: true },
+  /* The Insinööri Pettersson wreck on Airisto */
+  { href: '/manifest', label: 'Manifest', lng: 21.8897003, lat: 60.2499992, zoom: 11.5, nav: true },
   /* The fleet register lies mid voyage track, halfway between Naantali and Tampere */
   { href: '/fleet', label: 'Fleet', ...pointAlong(0.5), zoom: 11, nav: true },
-  { href: '/tariff', label: 'Tariff', lng: 19.9348, lat: 60.0971, zoom: 13, nav: true },
-  { href: '/muster', label: 'Muster', lng: 22.9683, lat: 59.8221, zoom: 13, nav: true },
-  { href: '/shipyard', label: 'Shipyard', lng: 22.1725, lat: 60.4477, zoom: 13.5, nav: true },
-  { href: '/hail', label: 'Hail', lng: 21.3705, lat: 59.7791, zoom: 13, nav: true },
+  /* Hanko pilot station, where passage fees have always been settled */
+  { href: '/tariff', label: 'Tariff', lng: 22.910103, lat: 59.809885, zoom: 13, nav: true },
+  /* Isokari lighthouse */
+  { href: '/muster', label: 'Muster', lng: 21.013096, lat: 60.717511, zoom: 13, nav: true },
+  /* Viapori dry dock on Suomenlinna */
+  { href: '/shipyard', label: 'Shipyard', lng: 24.983001, lat: 60.145511, zoom: 13.5, nav: true },
+  /* The Suomenleijona lighthouse, alone in the open Baltic */
+  { href: '/hail', label: 'Hail', lng: 20.813, lat: 59.473, zoom: 13, nav: true },
   { href: '/design', label: 'Nipatiitti Design System', lng: 24.9884, lat: 60.1454, zoom: 14, nav: false },
 ]
 

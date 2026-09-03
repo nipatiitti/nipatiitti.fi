@@ -9,10 +9,14 @@
   const sheets = $derived(fleet.filter((location) => location.href !== page.url.pathname))
 </script>
 
-<!-- The fleet on the chart: one small cover sheet per project, beaded along the
-     voyage track, oldest at Naantali. Each reads like a miniature register card:
-     caption strip, name, rig. The register paper is the accessible path, so like
-     the page miniatures these stay out of the accessibility tree. -->
+<!-- The fleet on the chart: one small cover sheet per project, moored beside the
+     voyage track at its berth, oldest at Naantali. Each reads like a miniature
+     register card: caption strip, name, rig. The card centers on the anchor pin
+     (the fix) and the berth displaces it with the translate property, leaving
+     transform to the anchor; being pre-scale pixels, the berth rides the same
+     scale floor as the card, so the fleet flanks the road at every zoom. The
+     register paper is the accessible path, so like the page miniatures these
+     stay out of the accessibility tree. -->
 {#if chart.map}
   {#each sheets as sheet (sheet.href)}
     <div class="fixed top-0 left-0 w-full will-change-transform" aria-hidden="true" {@attach chartAnchor(sheet, 0.2)}>
@@ -20,7 +24,8 @@
         href={sheet.href}
         tabindex="-1"
         data-sveltekit-preload-data="hover"
-        class="group pointer-events-auto mx-auto mt-28 flex aspect-[3/4] w-44 flex-col bg-inset shadow-card chart-border"
+        style:translate="calc({sheet.berth.dx}px - 50%) calc({sheet.berth.dy}px - 50%)"
+        class="group pointer-events-auto absolute top-[50dvh] left-1/2 flex aspect-[3/4] w-44 flex-col bg-inset shadow-card chart-border"
       >
         <span
           class="flex items-baseline justify-between border-b border-ink px-2.5 py-1.5 archive-caption text-[0.5625rem] text-ink-soft"

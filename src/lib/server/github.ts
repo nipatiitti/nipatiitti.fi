@@ -73,7 +73,9 @@ const headers = (accept: string, token?: string) => ({
   ...(token && { authorization: `Bearer ${token}` }),
 })
 
-/** Refreshes the register from GitHub: upsert every vessel, strike removed ones. */
+/** Refreshes the register from GitHub: upsert every vessel, strike removed ones.
+    Each vessel's language breakdown rides along so the register's rig tags stay
+    complete; a failed languages call leaves the cached breakdown standing. */
 export const syncProjects = async ({ db, fetch, token }: FleetContext): Promise<void> => {
   const response = await fetch(`${API}/users/${GITHUB_USER}/repos?per_page=100&sort=created&direction=asc`, {
     headers: headers('application/vnd.github+json', token),
@@ -81,8 +83,16 @@ export const syncProjects = async ({ db, fetch, token }: FleetContext): Promise<
   if (!response.ok) throw new Error(`GitHub repos request failed: ${response.status}`)
   const repos = ((await response.json()) as GithubRepo[]).filter(isVessel)
   if (repos.length === 0) return
+  const breakdowns = await Promise.all(
+    repos.map(async (repo) => {
+      const languages = await fetch(`${API}/repos/${GITHUB_USER}/${repo.name}/languages`, {
+        headers: headers('application/vnd.github+json', token),
+      })
+      return languages.ok ? ((await languages.json()) as Record<string, number>) : undefined
+    }),
+  )
   const syncedAt = Date.now()
-  const rows = repos.map((repo) => ({
+  const rows = repos.map((repo, index) => ({
     id: repo.id,
     slug: slugFor(repo.name),
     name: repo.name,
@@ -94,6 +104,7 @@ export const syncProjects = async ({ db, fetch, token }: FleetContext): Promise<
     createdAt: repo.created_at,
     pushedAt: repo.pushed_at,
     syncedAt,
+    ...(breakdowns[index] && { languages: breakdowns[index] }),
   }))
   await db.batch([
     db.delete(project).where(
@@ -119,6 +130,7 @@ const summary = {
   description: project.description,
   language: project.language,
   topics: project.topics,
+  languages: project.languages,
   stars: project.stars,
   homepage: project.homepage,
   createdAt: project.createdAt,

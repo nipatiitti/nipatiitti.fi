@@ -59,21 +59,21 @@
     })
   })
 
-  /* Free gestures on the chart table at /; on paper pages the wheel belongs to the
-     document, so only pan and non-wheel zoom stay live */
+  /* Every gesture is live everywhere. The split on paper pages comes free from
+     the layering: papers sit above the map, so a wheel over a paper scrolls the
+     document (camera in lockstep), while a wheel over the exposed chart reaches
+     the map and zooms it, which is how you sail from paper to paper. */
   $effect(() => {
     const map = chart.map
     if (!map) return
-    const always = [map.dragPan, map.doubleClickZoom, map.touchZoomRotate]
-    for (const handler of always) handler.enable()
-    if (interactive) map.scrollZoom.enable()
-    else map.scrollZoom.disable()
+    for (const handler of [map.dragPan, map.doubleClickZoom, map.touchZoomRotate, map.scrollZoom]) handler.enable()
   })
 
-  /* Trackpad pinch arrives as a ctrl wheel, which browsers otherwise turn into page
-     zoom; on paper pages hand it to the camera so pinching while reading zooms the chart */
+  /* Trackpad pinch arrives as a ctrl wheel, which browsers otherwise turn into
+     page zoom; over a paper hand it to the camera so pinching while reading
+     zooms the chart. Over the exposed chart MapLibre has already consumed it. */
   const onwheel = (event: WheelEvent) => {
-    if (interactive || !event.ctrlKey || !chart.map) return
+    if (event.defaultPrevented || interactive || !event.ctrlKey || !chart.map) return
     event.preventDefault()
     chart.map.zoomTo(chart.map.getZoom() - event.deltaY * 0.01, { duration: 0 })
   }
