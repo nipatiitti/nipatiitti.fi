@@ -12,15 +12,20 @@
   import { chart, chartAnchor } from '#lib/chart/chart.svelte.js'
   import { paperLand, paperLift } from '#lib/ui'
   import ChartMiniatures from './ChartMiniatures.svelte'
+  import ChartTrack from './ChartTrack.svelte'
+  import FleetSheets from './FleetSheets.svelte'
   import SiteHeader from './SiteHeader.svelte'
   import { locationFor, locations } from './locations'
 
-  let { children } = $props()
+  let { children, data } = $props()
+
+  /* Registry pages plus the data-driven fleet stops loaded by the layout load */
+  const allLocations = $derived([...locations, ...data.fleet])
 
   /* The layout owns the document title; pages stay chrome-free.
      Nav pages get the site suffix, the rest carry their full name as their label. */
   let title = $derived.by(() => {
-    const location = locationFor(page.url.pathname)
+    const location = locationFor(page.url.pathname, data.fleet)
     return location.nav ? `${location.label} | Nipatiitti` : location.label
   })
 
@@ -36,16 +41,18 @@
   <title>{title}</title>
 </svelte:head>
 
-<ChartMap {locations} interactive={page.route.id === '/'} />
+<ChartMap locations={allLocations} interactive={page.route.id === '/'} />
+<ChartTrack />
 
 <!-- The content plane floats over the chart; only papers and chrome catch the pointer -->
 <div class="pointer-events-none relative z-10 min-h-dvh">
   <SiteHeader />
   <ChartMiniatures />
+  <FleetSheets fleet={data.fleet} />
   {#key page.url.pathname}
     <div
       class={['will-change-transform', anchored && 'fixed top-0 left-0 w-full']}
-      {@attach chartAnchor(locationFor(page.url.pathname))}
+      {@attach chartAnchor(locationFor(page.url.pathname, data.fleet))}
       in:paperLand
       out:paperLift
       bind:clientHeight={paperHeight}

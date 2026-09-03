@@ -2,13 +2,17 @@
   import * as maplibregl from 'maplibre-gl'
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
   import 'maplibre-gl/dist/maplibre-gl.css'
+  import { Protocol } from 'pmtiles'
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import { untrack } from 'svelte'
   import { chart, type ChartFix } from './chart.svelte'
+  import { chartStyle } from './style/style'
 
   /* MapLibre v6 is ESM only; bundlers need to be told where its worker chunk lives */
   maplibregl.setWorkerUrl(workerUrl)
+  /* The sea_charts source is one static PMTiles archive read by range requests */
+  maplibregl.addProtocol('pmtiles', new Protocol().tile)
 
   interface ChartStop extends ChartFix {
     href: string
@@ -86,7 +90,7 @@
       const fix = untrack(() => fixFor(page.url.pathname))
       const map = new maplibregl.Map({
         container,
-        style: 'https://tiles.openfreemap.org/styles/positron',
+        style: chartStyle(),
         center: [fix.lng, fix.lat],
         zoom: fix.zoom,
         minZoom: 5,

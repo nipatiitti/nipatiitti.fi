@@ -3,6 +3,7 @@
    real Finnish waters so the flights read well until the final chart lands. */
 
 import type { ChartFix } from '#lib/chart/chart.svelte.js'
+import { pointAlong } from '#lib/chart/track.js'
 
 export interface ChartLocation extends ChartFix {
   href: string
@@ -10,10 +11,21 @@ export interface ChartLocation extends ChartFix {
   nav: boolean
 }
 
+/** A fleet project's stop on the voyage track, loaded by the root layout load. */
+export interface FleetStop extends ChartLocation {
+  year: string
+  language: string | null
+  stars: number
+}
+
 export const locations: ChartLocation[] = [
-  { href: '/', label: 'Nipatiitti', lng: 23.7608, lat: 61.4981, zoom: 11.5, nav: false },
+  /* Home port lies on the voyage track amid the newest vessels, so the fleet
+     sails through the opening view around the hero */
+  { href: '/', label: 'Nipatiitti', ...pointAlong(0.9), zoom: 11, nav: false },
   { href: '/log', label: 'Log', lng: 24.9761, lat: 60.1052, zoom: 12.5, nav: true },
   { href: '/manifest', label: 'Manifest', lng: 22.17, lat: 60.36, zoom: 11.5, nav: true },
+  /* The fleet register lies mid voyage track, halfway between Naantali and Tampere */
+  { href: '/fleet', label: 'Fleet', ...pointAlong(0.5), zoom: 11, nav: true },
   { href: '/tariff', label: 'Tariff', lng: 19.9348, lat: 60.0971, zoom: 13, nav: true },
   { href: '/muster', label: 'Muster', lng: 22.9683, lat: 59.8221, zoom: 13, nav: true },
   { href: '/shipyard', label: 'Shipyard', lng: 22.1725, lat: 60.4477, zoom: 13.5, nav: true },
@@ -23,8 +35,11 @@ export const locations: ChartLocation[] = [
 
 export const navLocations = locations.filter((location) => location.nav)
 
-export const locationFor = (pathname: string): ChartLocation =>
-  locations.find((location) => location.href === pathname) ?? locations[0]
+/** Resolve a pathname to its fix; `extras` carries data-driven stops like the fleet. */
+export const locationFor = (pathname: string, extras: ChartLocation[] = []): ChartLocation =>
+  locations.find((location) => location.href === pathname) ??
+  extras.find((location) => location.href === pathname) ??
+  locations[0]
 
 const coordinate = (value: number, positive: string, negative: string) => {
   const abs = Math.abs(value)

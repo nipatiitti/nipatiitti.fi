@@ -20,10 +20,11 @@ describe('locations', () => {
     }
   })
 
-  it('exposes the six nav pages in order', () => {
+  it('exposes the seven nav pages in order', () => {
     expect(navLocations.map((location) => location.href)).toEqual([
       '/log',
       '/manifest',
+      '/fleet',
       '/tariff',
       '/muster',
       '/shipyard',
@@ -33,5 +34,11 @@ describe('locations', () => {
 
   it('falls back to the home fix for unknown paths', () => {
     expect(locationFor('/nowhere').href).toBe('/')
+  })
+
+  it('resolves data-driven stops from extras', () => {
+    const stop = { href: '/fleet/boat', label: 'boat', lng: 22.5, lat: 60.7, zoom: 13, nav: false }
+    expect(locationFor('/fleet/boat', [stop])).toBe(stop)
+    expect(locationFor('/fleet/ghost', [stop]).href).toBe('/')
   })
 })

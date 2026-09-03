@@ -5,6 +5,7 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 ## Stack
 
 - **Framework**: SvelteKit (Svelte 5, runes) on Cloudflare Workers via `@sveltejs/adapter-cloudflare`
+- **Map tiles**: Maanmittauslaitos taustakartta vector tiles and glyphs (keyed by `PUBLIC_MML_API_KEY` in `.env`, public by design) plus the `sea_charts.pmtiles` nautical archive and its `symbols` sprite from `https://map.carta-polaris.fi` (the shared `map-tiles` R2 bucket; its CORS allowlist must carry this site's origins). The style is assembled in `src/lib/chart/style/` (`basemap.json` verbatim from carta-polaris, `sea-layers.ts` the curated nautical subset). The NDS map restyle is a planned follow-up task
 - **Styling**: Tailwind CSS v4 with the typography plugin
 - **Database**: Drizzle ORM on Cloudflare D1 (binding `nipatiitti_fi`)
 - **Auth**: better-auth with GitHub OAuth (planned, not yet wired)
@@ -16,7 +17,7 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 - `pnpm check` runs wrangler type checks and svelte-check. Run this before declaring any task done
 - `pnpm lint` / `pnpm format` for Prettier
 - `pnpm gen` regenerates `worker-configuration.d.ts` after any `wrangler.jsonc` change
-- `pnpm db:generate` / `db:migrate` / `db:push` / `db:studio` for Drizzle
+- `pnpm db:generate` writes SQL migrations from the schema (offline); `pnpm db:migrate` applies them to the remote D1 through wrangler. There is no local database: the D1 binding is `"remote": true`, so dev reads and writes production data through the wrangler login session
 - `pnpm test` runs Vitest once (`pnpm test:unit` to watch). Component tests run in real Chromium via Playwright
 
 ## Working principles (ratified)
@@ -35,7 +36,8 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 - Import from the `#lib` alias, never with relative `../../` chains.
 - Server-only code lives in `src/lib/server` and must never leak into client bundles.
 - Secrets live in `.env` (gitignored, mirrored in `.env.example` without values). In production they are Wrangler secrets, never committed.
-- Schema changes go through Drizzle migrations (`db:generate` then `db:migrate`), not ad hoc SQL.
+- Environment variables are declared in `src/env.ts` with `defineEnvVars` (SvelteKit 3 typed env) and imported from `$app/env/public` or `$app/env/private`. The old `$env/static/*` modules no longer exist.
+- Schema changes go through Drizzle migrations (`db:generate` then `db:migrate`), not ad hoc SQL. One-off data edits (like hiding a fleet project) go through `wrangler d1 execute nipatiitti-fi --remote --command "..."` until the admin paper exists.
 - Finish every task by running `pnpm check`, `pnpm lint`, and `pnpm test`.
 
 ## Site structure
@@ -45,6 +47,7 @@ Personal portfolio of Niilo Jaakkola. The goal is a site that showcases the peak
 - **The camera is the single source of truth.** Scroll and gestures drive the camera (`ChartMap`: scroll → pixel-lockstep `panBy`, `afterNavigate` → `flyTo`); the camera drives every sheet through the `chartAnchor` attachment in `src/lib/chart/chart.svelte.ts`, which glues a viewport-width wrapper to a fix with `translate(project(fix) − center) scale(2^(zoom − fixZoom))`, floored at `SHEET_MIN_SCALE`. Anchored wrappers go `fixed top-0 left-0 w-full` only while `chart.map` exists; without JS the static flow layout stands, and a spacer in the root layout keeps the document's native scroll height.
 - Gestures: the chart is north-up and unpitched everywhere. On `/` all gestures are live; on paper pages the wheel always scrolls the document (scrollZoom off, ctrl-wheel pinch is handed to the camera), pan and non-wheel zoom stay enabled. No shallow routing: plain SvelteKit navigation keeps the layout map alive.
 - `src/routes/ChartMiniatures.svelte` lays an `aria-hidden` cover-sheet link on the chart at every nav fix except the current route; the real paper grows out of it on navigation.
+- **The fleet**: every public GitHub repo (`nipatiitti`, forks excluded) is a vessel on the voyage track from Naantali to Tampere, oldest at the harbor. The track polylines come from routed GPX (generated data in `src/lib/chart/track-data.ts`, drawn as dashed map layers by `src/routes/ChartTrack.svelte`, always visible; the 171 km alternate passage is the fainter line). Fixes are pure math over the polyline (`src/lib/chart/track.ts`: `pointAlong`, `fleetFix`); `src/routes/FleetSheets.svelte` beads an `aria-hidden` cover sheet per project along it. Repo metadata plus GitHub-rendered README HTML is cached in the D1 `project` table (`src/lib/server/github.ts`, stale-while-revalidate via `platform.ctx.waitUntil`; optional `GITHUB_TOKEN` Wrangler secret raises the rate limit). The root `+layout.server.ts` loads the stops so `/fleet/[slug]` papers resolve their fixes; `/fleet` is the accessible register with search and technology filters. The `hidden` column 404s a project and pulls it off the chart.
 - Transitions (`src/lib/ui/transitions.ts`: `paperLift`, `paperLand`) are opacity-only fades and must never touch transform or position, which belong to the anchor. All real motion is the camera. Both respect reduced motion; use that set, never hand-roll durations.
 - The content plane is `pointer-events-none`; papers and fixed chrome opt back in with `pointer-events-auto` so the exposed chart stays draggable.
 

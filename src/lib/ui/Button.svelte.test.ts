@@ -23,4 +23,10 @@ describe('Button', () => {
     render(Button, { children: text('Held'), disabled: true })
     await expect.element(page.getByRole('button', { name: 'Held' })).toBeDisabled()
   })
+
+  it('renders a link when given an href', async () => {
+    render(Button, { children: text('View work'), href: '/fleet' })
+    await expect.element(page.getByRole('link', { name: 'View work' })).toHaveAttribute('href', '/fleet')
+    expect(document.querySelector('button')).toBeNull()
+  })
 })

@@ -15,6 +15,9 @@
       "binding": "nipatiitti_fi",
       "database_name": "nipatiitti-fi",
       "database_id": "b3d0efc9-0926-4d2f-92f1-036724af0d65",
+      // One database everywhere: dev binds to the remote D1 through the wrangler session
+      "remote": true,
+      "migrations_dir": "drizzle",
     },
   ],
 }
