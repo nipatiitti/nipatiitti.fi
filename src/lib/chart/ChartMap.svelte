@@ -6,7 +6,7 @@
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import { untrack } from 'svelte'
-  import { chart, type ChartFix } from './chart.svelte'
+  import { chart, scrollForCamera, sheetScale, type ChartFix } from './chart.svelte'
   import { chartStyle } from './style/style'
 
   /* MapLibre v6 is ESM only; bundlers need to be told where its worker chunk lives */
@@ -20,10 +20,9 @@
 
   interface Props {
     locations: ChartStop[]
-    interactive?: boolean
   }
 
-  let { locations, interactive = false }: Props = $props()
+  let { locations }: Props = $props()
 
   let flying = false
   let lastY = 0
@@ -40,9 +39,27 @@
       ticking = false
       const delta = window.scrollY - lastY
       lastY = window.scrollY
-      if (!chart.map || flying || interactive || delta === 0) return
+      if (!chart.map || flying || delta === 0) return
       chart.map.panBy([0, delta], { animate: false })
     })
+  }
+
+  /* The camera drives the scrollbar back: after any move that scroll did not
+     cause (a drag, a zoom), the scroll position is set to read the camera out
+     again, so scrolling to the top always reveals the paper's top. Scroll-driven
+     pans land exactly on the expected value, so for them this is a no-op. */
+  const syncScroll = () => {
+    const map = chart.map
+    if (!map || flying) return
+    const fix = fixFor(page.url.pathname)
+    const scale = sheetScale(map.getZoom(), fix.zoom)
+    const expected = scrollForCamera(map.project([fix.lng, fix.lat]).y, map.getContainer().clientHeight, scale)
+    if (Math.abs(expected - window.scrollY) < 1) return
+    window.scrollTo(0, expected)
+    /* lastY must be what the browser actually applied (it rounds and clamps), so
+       the scroll handler sees a delta of exactly zero. A leftover fraction would
+       panBy, and MapLibre's easeTo stops every handler, killing a live drag. */
+    lastY = window.scrollY
   }
 
   /* The navigation tap: every route change flies the camera to the new fix.
@@ -73,7 +90,7 @@
      page zoom; over a paper hand it to the camera so pinching while reading
      zooms the chart. Over the exposed chart MapLibre has already consumed it. */
   const onwheel = (event: WheelEvent) => {
-    if (event.defaultPrevented || interactive || !event.ctrlKey || !chart.map) return
+    if (event.defaultPrevented || !event.ctrlKey || !chart.map) return
     event.preventDefault()
     chart.map.zoomTo(chart.map.getZoom() - event.deltaY * 0.01, { duration: 0 })
   }
@@ -109,11 +126,17 @@
       window.addEventListener('wheel', onwheel, { passive: false })
       /* If the visitor scrolled before the map finished booting, catch the camera up */
       lastY = window.scrollY
-      if (lastY && !untrack(() => interactive)) map.panBy([0, lastY], { animate: false })
+      if (lastY) map.panBy([0, lastY], { animate: false })
+      map.on('move', syncScroll)
+      /* Mirror the zoom into reactive state so the layout can scale the scroll spacer */
+      const syncZoom = () => (chart.zoom = map.getZoom())
+      map.on('zoom', syncZoom)
+      syncZoom()
       chart.map = map
       return () => {
         window.removeEventListener('wheel', onwheel)
         chart.map = undefined
+        chart.zoom = undefined
         map.remove()
       }
     }}

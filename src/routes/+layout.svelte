@@ -9,7 +9,7 @@
   import favicon from '#lib/assets/favicon.svg'
   import { page } from '$app/state'
   import ChartMap from '#lib/chart/ChartMap.svelte'
-  import { chart, chartAnchor } from '#lib/chart/chart.svelte.js'
+  import { chart, chartAnchor, sheetScale } from '#lib/chart/chart.svelte.js'
   import { paperLand, paperLift } from '#lib/ui'
   import ChartMiniatures from './ChartMiniatures.svelte'
   import ChartTrack from './ChartTrack.svelte'
@@ -31,9 +31,13 @@
 
   /* Once the map lives, the paper leaves the flow and is glued to the chart by the
      anchor; a spacer keeps the document's scroll height so scrolling stays native.
+     The spacer tracks the sheet's projected height, so zooming out shortens the
+     scroll range with the paper and zooming in lengthens it.
      Without a map (SSR, no JS, first paint) the static flow layout stands untouched. */
   const anchored = $derived(chart.map !== undefined)
   let paperHeight = $state(0)
+  const fix = $derived(locationFor(page.url.pathname, data.fleet))
+  const spacerHeight = $derived(paperHeight * sheetScale(chart.zoom ?? fix.zoom, fix.zoom))
 </script>
 
 <svelte:head>
@@ -41,7 +45,7 @@
   <title>{title}</title>
 </svelte:head>
 
-<ChartMap locations={allLocations} interactive={page.route.id === '/'} />
+<ChartMap locations={allLocations} />
 <ChartTrack />
 
 <!-- The content plane floats over the chart; only papers and chrome catch the pointer -->
@@ -52,7 +56,7 @@
   {#key page.url.pathname}
     <div
       class={['will-change-transform', anchored && 'fixed top-0 left-0 w-full']}
-      {@attach chartAnchor(locationFor(page.url.pathname, data.fleet))}
+      {@attach chartAnchor(fix)}
       in:paperLand
       out:paperLift
       bind:clientHeight={paperHeight}
@@ -61,7 +65,7 @@
     </div>
   {/key}
   {#if anchored}
-    <div style:height="{paperHeight}px" aria-hidden="true"></div>
+    <div style:height="{spacerHeight}px" aria-hidden="true"></div>
   {/if}
   <footer
     class="pointer-events-auto fixed bottom-0 left-0 z-20 flex items-baseline gap-x-4 bg-land/85 px-3 py-1.5 backdrop-blur-sm"

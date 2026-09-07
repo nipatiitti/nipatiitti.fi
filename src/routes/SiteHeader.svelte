@@ -90,7 +90,13 @@
         </button>
       </div>
       <div class="mt-3 h-[5px] border-t-2 border-b border-ink"></div>
-      <nav aria-label="Site" class="mt-10 flex flex-col gap-7" data-sveltekit-preload-data="hover">
+      <!-- min-h-0 lets the list shrink and scroll on short screens; the header
+           row above and the colophon row below stay pinned -->
+      <nav
+        aria-label="Site"
+        class="mt-10 flex min-h-0 flex-col gap-7 overflow-y-auto"
+        data-sveltekit-preload-data="hover"
+      >
         {#each indexLocations as location (location.href)}
           <a
             href={location.href}
