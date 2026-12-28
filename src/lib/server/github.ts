@@ -1,6 +1,7 @@
 /* The fleet's supply line: public GitHub repos cached in D1, served stale while
    revalidating in the background so GitHub's rate limit never touches a visitor. */
 
+import { env, waitUntil } from 'cloudflare:workers'
 import { and, asc, eq, notInArray } from 'drizzle-orm'
 import { getDb } from './db'
 import { project } from './db/schema'
@@ -19,17 +20,14 @@ export interface FleetContext {
   token?: string
 }
 
-/** Built from a request's platform; undefined when no D1 binding exists (build time). */
-export const fleetContext = (
-  platform: App.Platform | undefined,
-  fetch: typeof globalThis.fetch,
-): FleetContext | undefined => {
-  if (!platform?.env) return undefined
+/** Built from the Worker's bindings; undefined when no D1 binding exists (build time). */
+export const fleetContext = (fetch: typeof globalThis.fetch): FleetContext | undefined => {
+  if (!env.nipatiitti_fi) return undefined
   return {
-    db: getDb(platform.env.nipatiitti_fi),
+    db: getDb(env.nipatiitti_fi),
     fetch,
-    waitUntil: (promise) => platform.ctx.waitUntil(promise.catch((error) => console.error('fleet sync failed', error))),
-    token: (platform.env as { GITHUB_TOKEN?: string }).GITHUB_TOKEN,
+    waitUntil: (promise) => waitUntil(promise.catch((error) => console.error('fleet sync failed', error))),
+    token: (env as { GITHUB_TOKEN?: string }).GITHUB_TOKEN,
   }
 }
 

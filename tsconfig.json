@@ -4,7 +4,8 @@
     "rewriteRelativeImportExtensions": true,
     "sourceMap": true,
     "strict": true,
-    "types": ["$app/types", "./worker-configuration.d.ts", "node", "vite/client"]
+    "types": ["$app/types", "node", "vite/client"]
   },
-  "include": ["src", "drizzle.config.ts"]
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }],
+  "include": ["src", "drizzle.config.ts", "cloudflare.config.ts", ".cloudflare/types"]
 }

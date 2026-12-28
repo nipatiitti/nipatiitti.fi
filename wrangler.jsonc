@@ -1,22 +1,13 @@
 {
+  // D1 commands only (pnpm db:migrate). The Worker itself is configured in cloudflare.config.ts
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "nipatiitti-fi",
   "compatibility_date": "2026-09-01",
-  "compatibility_flags": ["nodejs_als"],
-  "main": ".svelte-kit/cloudflare/_worker.js",
-  "assets": {
-    "binding": "ASSETS",
-    "directory": ".svelte-kit/cloudflare",
-  },
-  "workers_dev": true,
-  "preview_urls": true,
   "d1_databases": [
     {
       "binding": "nipatiitti_fi",
       "database_name": "nipatiitti-fi",
       "database_id": "b3d0efc9-0926-4d2f-92f1-036724af0d65",
-      // One database everywhere: dev binds to the remote D1 through the wrangler session
-      "remote": true,
       "migrations_dir": "drizzle",
     },
   ],
