@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!pnpm-lock.yaml", "!static", "!drizzle", "!.github", "!src/lib/map/basemap.json", "!**/*.svg"]
+    "includes": [
+      "**",
+      "!pnpm-lock.yaml",
+      "!static",
+      "!drizzle",
+      "!.github",
+      "!src/lib/map/basemap.json",
+      "!**/*.svg",
+      "!design"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
@@ -55,6 +64,10 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["src/app.html"],
+      "linter": { "rules": { "a11y": { "useValidLang": "off" } } }
+    },
     {
       "includes": ["**/*.jsonc"],
       "json": {
