@@ -17,7 +17,7 @@ Before finishing UI work, search the changed files for `·`, `—` and `–` and
 ## Languages
 
 - The interface is Finnish and English.
-- Use Paraglide JS (the Svelte CLI `paraglide` add-on) for all interface text. Every string a visitor sees is a typed message. No hardcoded interface text in components. Paraglide is not installed yet: add it before the first interface text lands.
+- Use Paraglide JS (the Svelte CLI `paraglide` add-on) for all interface text. Every string a visitor sees is a typed message. No hardcoded interface text in components. Messages live in `messages/en.json` and `messages/fi.json`. English is served at the root and Finnish under `/fi`.
 - Keys are `area_thing` in snake case, named by meaning and not by wording. Look in `common_` before adding a general word.
 - Call messages in markup or `$derived`, never keep one in a constant, or a language switch does not reach it.
 - Never glue sentences together from pieces.

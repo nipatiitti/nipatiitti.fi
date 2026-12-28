@@ -1,1 +1,56 @@
 @import 'tailwindcss';
+
+/* The design system's tokens. Tailwind's own palette, fonts, type scale and
+   radii are cleared first, so a class can only reach what is named here. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+
+  /* Grayscale carries the page. The two bright colours always mean something:
+     data from a point in time, or a thing that can be clicked. */
+  --color-page: #17181a;
+  --color-ink: #eceded;
+  --color-ink-quiet: #a4a7ac;
+  --color-past: #ffab1a;
+  --color-present: #ff2e93;
+  /* What lies between the map and the letters cut out of the pink sheet. The
+     veil dims the map and the ceiling caps its brightest spots, which keeps
+     the letters' edges at 3.2 to 1 whatever the map shows behind them */
+  --color-veil: rgb(12 8 10 / 0.62);
+  --color-veil-ceiling: #3c3c3c;
+
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Bold for navigation, black for the pitch */
+  --font-display: 'Darker Grotesque', system-ui, sans-serif;
+
+  --text-credit: 0.75rem;
+  --text-credit--line-height: 1.35;
+  --text-nav: clamp(1.0625rem, 1rem + 0.27vw, 1.25rem);
+  --text-nav--line-height: 1;
+  --text-nav--font-weight: 700;
+  --tracking-pitch: -0.035em;
+
+  --spacing-page: clamp(1rem, 4.17vw, 3.75rem);
+  /* How far a slab of the page colour reaches past the text on it */
+  --spacing-slab: 1rem;
+  /* The smallest thing a finger can hit */
+  --spacing-tap: 2.75rem;
+  --container-sheet: 36rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-present);
+    outline-offset: 2px;
+  }
+}

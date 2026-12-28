@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "nav_main": "Main",
+  "nav_language": "Language",
+  "nav_work": "Work",
+  "nav_cv": "CV",
+  "home_description": "Maps and map software built from your data.",
+  "home_question": "You got data?",
+  "home_offer": "I’ve maps.",
+  "home_invitation": "Let’s collab",
+  "home_hire": "Hire me",
+  "credits_photo": "Aerial photo {year}",
+  "credits_laser": "Laser scanning {year}",
+  "credits_buildings": "Buildings",
+  "credits_city": "City of Tampere",
+  "credits_survey": "National Land Survey of Finland",
+  "credits_license": "CC BY 4.0"
+}

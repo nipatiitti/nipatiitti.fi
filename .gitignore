@@ -9,6 +9,9 @@ node_modules
 /.svelte-kit
 /build
 
+# Raw source data, pulled again with pnpm data:pull
+/data/raw
+
 # OS
 .DS_Store
 Thumbs.db
@@ -26,3 +29,6 @@ vite.config.ts.timestamp-*
 # Wrangler dev secrets (read by the platform proxy)
 .dev.vars
 .dev.vars.*
+# Paraglide
+src/lib/paraglide
+project.inlang/cache/

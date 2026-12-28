@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "nav_main": "Päävalikko",
+  "nav_language": "Kieli",
+  "nav_work": "Työt",
+  "nav_cv": "CV",
+  "home_description": "Karttoja ja karttasovelluksia sinun datastasi.",
+  "home_question": "Sulla on dataa?",
+  "home_offer": "Mulla karttoja.",
+  "home_invitation": "Tehää yhessä",
+  "home_hire": "Palkkaa minut",
+  "credits_photo": "Ilmakuva {year}",
+  "credits_laser": "Laserkeilaus {year}",
+  "credits_buildings": "Rakennukset",
+  "credits_city": "Tampereen kaupunki",
+  "credits_survey": "Maanmittauslaitos",
+  "credits_license": "CC BY 4.0"
+}

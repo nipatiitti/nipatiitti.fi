@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import adapter from '@sveltejs/adapter-cloudflare'
 import { sveltekit } from '@sveltejs/kit/vite'
 import tailwindcss from '@tailwindcss/vite'
@@ -16,6 +17,9 @@ export default defineConfig({
       adapter: adapter(),
       experimental: { remoteFunctions: true },
     }),
+
+    // Options live in project.inlang/paraglide.config.js, shared with `pnpm i18n`
+    paraglideVitePlugin({ project: './project.inlang' }),
   ],
   test: {
     expect: { requireAssertions: true },
@@ -39,7 +43,7 @@ export default defineConfig({
         test: {
           name: 'server',
           environment: 'node',
-          include: ['src/**/*.{test,spec}.{js,ts}'],
+          include: ['src/**/*.{test,spec}.{js,ts}', 'scripts/**/*.test.ts'],
           exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
         },
       },

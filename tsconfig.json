@@ -7,5 +7,6 @@
     "types": ["$app/types", "node", "vite/client"]
   },
   "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }],
-  "include": ["src", "drizzle.config.ts", "cloudflare.config.ts", ".cloudflare/types"]
+  "include": ["src", "scripts", "drizzle.config.ts", "cloudflare.config.ts", ".cloudflare/types"],
+  "exclude": ["src/lib/paraglide/**/*.js"]
 }
